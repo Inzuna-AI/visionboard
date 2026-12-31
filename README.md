@@ -1,0 +1,39 @@
+# Visionboard 2027
+
+Ziele als Mindmap im Liquid-Glass-Look, mit operativem Dashboard. Web-App (PWA) ohne Login, aufgebaut wie der Organizer.
+
+- `visionboard` (öffentlich): dieser Code, online über GitHub Pages. **Hier liegen keine echten Ziele, Beträge oder Token.** Die Testversion zeigt frei erfundene Beispieldaten (`src/lib/demo.ts`).
+- `visionboard-daten` (privat): die echten Daten als `data.json`. Die App legt die Datei beim ersten Verbinden selbst an.
+
+## Echte Daten verbinden (einmal pro Gerät)
+
+1. GitHub → Settings → Developer settings → Personal access tokens → **Fine-grained tokens** → *Generate new token*
+2. Repository access: **Only select repositories** → `visionboard-daten`
+3. Permissions → **Contents: Read and write**, sonst nichts
+4. In der App unter „Einstellungen“ → „Echte Daten verbinden“ einfügen
+
+Der Token bleibt im Browser des Geräts (localStorage).
+
+## Fortschritt
+
+Wird immer aus Schritten und Einträgen berechnet, nie gespeichert (`src/lib/progress.ts`):
+
+| Art | Fortschritt |
+|---|---|
+| Schritte | erledigte von allen Schritten |
+| Sammeln | Summe der Einträge im Verhältnis zum Zielwert |
+| Stand | letzter Wert zwischen Start- und Zielwert |
+
+Bereiche und Gesamtwert sind Durchschnitte, jedes Ziel zählt gleich viel. Der Plan läuft gleichmäßig bis zum Zieldatum, bei Schritten nach deren Terminen.
+
+## Entwickeln
+
+```bash
+npm install
+npm run dev     # http://localhost:5173/visionboard/
+npm test
+npm run lint
+npm run build
+```
+
+Jeder Push auf `main` testet und veröffentlicht die App.

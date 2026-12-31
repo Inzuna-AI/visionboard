@@ -1,0 +1,73 @@
+/* Hintergründe */
+html[data-farbe="algengruen"][data-muster="verlauf"]:not(.dark) body::before {
+  background-image: url("./muster/verlauf-algengruen-hell.svg");
+}
+html[data-farbe="algengruen"][data-muster="wellen"]:not(.dark) body::before {
+  background-image: url("./muster/wellen-algengruen-hell.svg");
+}
+html[data-farbe="algengruen"][data-muster="seide"]:not(.dark) body::before {
+  background-image: url("./muster/seide-algengruen-hell.svg");
+}
+html[data-farbe="algengruen"][data-muster="facetten"]:not(.dark) body::before {
+  background-image: url("./muster/facetten-algengruen-hell.svg");
+}
+html[data-farbe="algengruen"][data-muster="verlauf"].dark body::before {
+  background-image: url("./muster/verlauf-algengruen-dunkel.svg");
+}
+html[data-farbe="algengruen"][data-muster="wellen"].dark body::before {
+  background-image: url("./muster/wellen-algengruen-dunkel.svg");
+}
+html[data-farbe="algengruen"][data-muster="seide"].dark body::before {
+  background-image: url("./muster/seide-algengruen-dunkel.svg");
+}
+html[data-farbe="algengruen"][data-muster="facetten"].dark body::before {
+  background-image: url("./muster/facetten-algengruen-dunkel.svg");
+}
+html[data-farbe="blau"][data-muster="verlauf"]:not(.dark) body::before {
+  background-image: url("./muster/verlauf-blau-hell.svg");
+}
+html[data-farbe="blau"][data-muster="wellen"]:not(.dark) body::before {
+  background-image: url("./muster/wellen-blau-hell.svg");
+}
+html[data-farbe="blau"][data-muster="seide"]:not(.dark) body::before {
+  background-image: url("./muster/seide-blau-hell.svg");
+}
+html[data-farbe="blau"][data-muster="facetten"]:not(.dark) body::before {
+  background-image: url("./muster/facetten-blau-hell.svg");
+}
+html[data-farbe="blau"][data-muster="verlauf"].dark body::before {
+  background-image: url("./muster/verlauf-blau-dunkel.svg");
+}
+html[data-farbe="blau"][data-muster="wellen"].dark body::before {
+  background-image: url("./muster/wellen-blau-dunkel.svg");
+}
+html[data-farbe="blau"][data-muster="seide"].dark body::before {
+  background-image: url("./muster/seide-blau-dunkel.svg");
+}
+html[data-farbe="blau"][data-muster="facetten"].dark body::before {
+  background-image: url("./muster/facetten-blau-dunkel.svg");
+}
+html[data-farbe="bordeaux"][data-muster="verlauf"]:not(.dark) body::before {
+  background-image: url("./muster/verlauf-bordeaux-hell.svg");
+}
+html[data-farbe="bordeaux"][data-muster="wellen"]:not(.dark) body::before {
+  background-image: url("./muster/wellen-bordeaux-hell.svg");
+}
+html[data-farbe="bordeaux"][data-muster="seide"]:not(.dark) body::before {
+  background-image: url("./muster/seide-bordeaux-hell.svg");
+}
+html[data-farbe="bordeaux"][data-muster="facetten"]:not(.dark) body::before {
+  background-image: url("./muster/facetten-bordeaux-hell.svg");
+}
+html[data-farbe="bordeaux"][data-muster="verlauf"].dark body::before {
+  background-image: url("./muster/verlauf-bordeaux-dunkel.svg");
+}
+html[data-farbe="bordeaux"][data-muster="wellen"].dark body::before {
+  background-image: url("./muster/wellen-bordeaux-dunkel.svg");
+}
+html[data-farbe="bordeaux"][data-muster="seide"].dark body::before {
+  background-image: url("./muster/seide-bordeaux-dunkel.svg");
+}
+html[data-farbe="bordeaux"][data-muster="facetten"].dark body::before {
+  background-image: url("./muster/facetten-bordeaux-dunkel.svg");
+}

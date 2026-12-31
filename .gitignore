@@ -1,0 +1,14 @@
+node_modules
+dist
+coverage
+*.local
+.env*
+.DS_Store
+.claude/
+*.tsbuildinfo
+# Private Vorlagen: gehören nie ins öffentliche Repository
+*.pages
+*.txt
+*.pdf
+*.docx
+data.json
