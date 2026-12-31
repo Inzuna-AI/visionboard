@@ -16,9 +16,10 @@ export interface AreaRecord extends BaseRecord {
 /**
  * schritte: Fortschritt = erledigte Schritte
  * summe:    Einträge werden addiert (z. B. gelaufene Kilometer)
+ * lesen:    Bücher mit Seitenzahl; target = Anzahl Bücher, angefangene zählen anteilig
  * stand:    der letzte Eintrag zählt (z. B. Kontostand), von start bis target
  */
-export type GoalKind = 'schritte' | 'summe' | 'stand'
+export type GoalKind = 'schritte' | 'summe' | 'stand' | 'lesen'
 
 export interface Goal extends BaseRecord {
   area: AreaId
@@ -42,8 +43,17 @@ export interface Step extends BaseRecord {
   sortOrder: number
 }
 
+export interface Book extends BaseRecord {
+  goalId: string
+  title: string
+  pages: number
+  sortOrder: number
+}
+
 export interface Entry extends BaseRecord {
   goalId: string
+  /** Nur bei Lesezielen: value ist dann die erreichte Seite in diesem Buch */
+  bookId?: string
   date: string
   value: number
   note: string
@@ -54,7 +64,8 @@ export interface DataFile {
   areas: AreaRecord[]
   goals: Goal[]
   steps: Step[]
+  books: Book[]
   entries: Entry[]
 }
 
-export const COLLECTIONS = ['areas', 'goals', 'steps', 'entries'] as const
+export const COLLECTIONS = ['areas', 'goals', 'steps', 'books', 'entries'] as const

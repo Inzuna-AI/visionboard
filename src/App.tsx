@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { Fragment, useEffect, useState, type ReactNode } from 'react'
 import { AreaView } from './components/AreaView'
 import { Dashboard } from './components/Dashboard'
 import { FlipPanel, markStarted } from './components/FlipPanel'
@@ -7,7 +7,7 @@ import { MindMap } from './components/MindMap'
 import { Settings } from './components/Settings'
 import { AreaIcon, Icon } from './components/ui'
 import { AREAS, areaOf } from './lib/areas'
-import { closePanel, goTo, useRoute, type Page } from './lib/nav'
+import { closePanel, goPath, goTo, useRoute, type Page } from './lib/nav'
 import { YEAR } from './lib/progress'
 import { useStore } from './store'
 import type { AreaId, DataFile } from './types'
@@ -27,7 +27,7 @@ interface Panel {
 
 function panelFor(key: string, data: DataFile): Panel | null {
   if (key === 'stand') {
-    return { title: `Unser Jahr ${YEAR}`, front: <><span className="center-year">{YEAR}</span>Dashboard</>, body: <Dashboard /> }
+    return { title: `Jahr ${YEAR}`, front: <><span className="center-year">{YEAR}</span>Dashboard</>, body: <Dashboard /> }
   }
   const [type, ...rest] = key.split('.')
   const id = rest.join('.')
@@ -63,6 +63,21 @@ export function App() {
     markStarted()
   }, [])
 
+  // Pfad oben: Seite → Bereich → Ziel. Der Bereich steht auch da, wenn das Ziel direkt geöffnet wurde.
+  const base = page === 'board' ? [] : [page]
+  const crumbs = [{ label: NAV.find((n) => n.page === page)!.label, path: base as string[] }]
+  panels.forEach((key, i) => {
+    const goal = key.startsWith('ziel.') && data.goals.find((g) => `ziel.${g.id}` === key)
+    if (goal && panels[i - 1] !== `bereich.${goal.area}`) {
+      crumbs.push({ label: areaOf(goal.area).name, path: [...base, ...panels.slice(0, i), `bereich.${goal.area}`] })
+    }
+    crumbs.push({ label: panelFor(key, data)!.title, path: [...base, ...panels.slice(0, i + 1)] })
+  })
+
+  // Sprung über mehrere Ebenen: Nur die oberste Fläche dreht sich zu, direkt auf den Ausgangspunkt der untersten
+  const leaving = stack.slice(stack.findLastIndex((k) => panels.includes(k)) + 1)
+  const visible = stack.filter((k) => !leaving.includes(k) || k === leaving.at(-1))
+
   const anyOpen = panels.length > 0
   useEffect(() => {
     const esc = (e: KeyboardEvent) => {
@@ -76,14 +91,27 @@ export function App() {
 
   return (
     <>
+      <header className="kopf">
+        <nav aria-label="Pfad">
+          <ol className="pfad">
+            {crumbs.map((c, i) => (
+              <Fragment key={c.path.join('/')}>
+                {i > 0 && <li className="pfad-pfeil" aria-hidden="true">›</li>}
+                <li>
+                  <button type="button" aria-current={i === crumbs.length - 1 ? 'page' : undefined} onClick={() => goPath(c.path)}>{c.label}</button>
+                </li>
+              </Fragment>
+            ))}
+          </ol>
+        </nav>
+        {mode === 'demo'
+          ? <button type="button" className="badge" data-tief={anyOpen || undefined} onClick={() => goTo('einstellungen')}>Testversion<span className="nur-breit"> · Beispieldaten</span></button>
+          : <button type="button" className="badge" data-tief={anyOpen || undefined} onClick={() => useStore.getState().syncNow()}>{syncText}</button>}
+      </header>
+
       <div key={page} className={`ebene ebene-${page}`} inert={anyOpen}>
         <div className="szene-zoom" data-covered={anyOpen || undefined}>
-          <header className="kopf">
-            <h1>{page === 'board' ? <>Visionboard <span>{YEAR}</span></> : NAV.find((n) => n.page === page)!.label}</h1>
-            {mode === 'demo'
-              ? <button type="button" className="badge" onClick={() => goTo('einstellungen')}>Testversion<span className="nur-breit"> · Beispieldaten</span></button>
-              : <button type="button" className="badge" onClick={() => useStore.getState().syncNow()}>{syncText}</button>}
-          </header>
+          <h1 className="sr">{NAV.find((n) => n.page === page)!.label} {YEAR}</h1>
           <main>
             {page === 'board' && <MindMap />}
             {page === 'dashboard' && <Dashboard />}
@@ -92,19 +120,21 @@ export function App() {
         </div>
       </div>
 
-      {stack.map((key, i) => {
+      {visible.map((key, i) => {
         const p = panelFor(key, data)
         if (!p) return null
+        const landing = key === leaving.at(-1) ? leaving[0] : key
         return (
           <FlipPanel
             key={key}
             id={key}
             ton={p.ton}
             title={p.title}
-            front={p.front}
+            front={panelFor(landing, data)?.front ?? p.front}
+            landing={landing}
             closing={!panels.includes(key)}
-            covered={stack.slice(i + 1).some((k) => panels.includes(k))}
-            onClosed={() => setShown((s) => s.filter((k) => k !== key))}
+            covered={visible.slice(i + 1).some((k) => panels.includes(k))}
+            onClosed={() => setShown((s) => s.filter((k) => k !== key && panels.includes(k)))}
           >
             {p.body}
           </FlipPanel>

@@ -10,6 +10,7 @@ html.dark[data-farbe='bordeaux'], .dark [data-ton='rot'] { --strich: #e0849b; }
 html.dark[data-farbe='blau'], .dark [data-ton='blau'] { --strich: #83b0dc; }
 
 html {
+  --kopf: calc(64px + env(safe-area-inset-top));
   --seite: #f3f5f4;
   --ink: #1f2624;
   --ink2: #35403c;
@@ -88,30 +89,43 @@ small { font-size: 13.5px; }
 }
 
 /* ---------- Ebenen ---------- */
-.ebene { position: fixed; inset: 0; overflow: hidden auto; overscroll-behavior: contain; }
+.ebene { position: fixed; inset: var(--kopf) 0 0; overflow: hidden auto; overscroll-behavior: contain; }
 .szene-zoom {
   position: relative;
   transform-origin: var(--zoom-x, 50%) var(--zoom-y, 50%);
-  transition: transform 0.95s cubic-bezier(0.62, 0.02, 0.2, 1), opacity 0.7s ease 0.1s, visibility 0s;
+  transition: transform var(--dauer) cubic-bezier(0.62, 0.02, 0.2, 1), opacity calc(var(--dauer) * 0.75) ease, visibility 0s;
 }
 .szene-zoom[data-covered] {
   transform: scale(2.6);
   opacity: 0;
   visibility: hidden;
-  transition: transform 0.95s cubic-bezier(0.62, 0.02, 0.2, 1), opacity 0.7s ease 0.1s, visibility 0s 0.95s;
+  transition: transform var(--dauer) cubic-bezier(0.62, 0.02, 0.2, 1), opacity calc(var(--dauer) * 0.75) ease, visibility 0s var(--dauer);
 }
 .kopf {
+  position: fixed;
+  z-index: 20;
+  inset: 0 0 auto;
+  height: var(--kopf);
+  padding: env(safe-area-inset-top) 24px 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  height: 64px;
-  margin-top: env(safe-area-inset-top);
-  padding: 0 24px;
+  white-space: nowrap;
 }
-.kopf h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }
-.kopf h1 span { font-weight: 400; }
-.kopf > * { white-space: nowrap; }
+.kopf nav { min-width: 0; flex: 1; }
+.pfad { display: flex; align-items: center; gap: 4px; margin: 0 0 0 -10px; padding: 0; list-style: none; }
+.pfad li { min-width: 0; }
+.pfad li:not(.pfad-pfeil) { flex: 0 1 auto; }
+/* Wird es eng, kürzt sich zuerst die letzte Stelle: Ihr Titel steht ohnehin groß darunter */
+.pfad li:last-child:not(:first-child) { flex-shrink: 50; min-width: 44px; }
+.pfad-pfeil { flex: none; color: var(--ink2); font-size: 20px; }
+.pfad button { display: block; max-width: 100%; min-height: 44px; padding: 0 10px; border-radius: 14px; font-size: 17px; overflow: hidden; text-overflow: ellipsis; }
+.pfad [aria-current] { font-weight: 700; cursor: default; }
+@media (hover: hover) and (pointer: fine) {
+  .pfad button:not([aria-current]):hover { background: var(--knopf); box-shadow: var(--knopfS); }
+}
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .badge {
   min-height: 36px;
   padding: 0 14px;
@@ -140,7 +154,7 @@ small { font-size: 13.5px; }
   box-shadow: var(--karteS);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
-  transition: transform 0.5s ease, opacity 0.4s ease;
+  transition: transform var(--dauer) ease, opacity var(--dauer) ease;
 }
 .leiste[data-weg] { transform: translate(-50%, 130%); opacity: 0; }
 .leiste button {
@@ -156,7 +170,7 @@ small { font-size: 13.5px; }
 .leiste [aria-current] { background: linear-gradient(160deg, var(--ton), var(--ton2)); color: #fff; box-shadow: inset 0 1.5px 1px #ffffff80, 0 4px 10px #0003; }
 
 /* ---------- Mindmap ---------- */
-.map { height: calc(100dvh - 64px - 78px - env(safe-area-inset-top)); }
+.map { height: calc(100dvh - var(--kopf) - 78px); }
 .map-stage { position: relative; }
 .map-lines { position: absolute; left: 0; top: 0; }
 .trunk, .ray { fill: none; stroke: var(--strich); stroke-linecap: round; }
@@ -237,7 +251,7 @@ small { font-size: 13.5px; }
 .szene > .szene-zoom { position: absolute; inset: 0; perspective: 1700px; }
 .karte {
   position: absolute;
-  inset: max(20px, env(safe-area-inset-top)) max(20px, calc((100vw - 1180px) / 2)) max(20px, env(safe-area-inset-bottom));
+  inset: var(--kopf) max(20px, calc((100vw - 1180px) / 2)) max(20px, env(safe-area-inset-bottom));
   border-radius: 30px;
   transform-style: preserve-3d;
   will-change: transform;
@@ -335,6 +349,13 @@ label > input, label > textarea { margin-top: 5px; font-size: 16px; }
 .dialog { width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 32px); padding: 24px; border: 0; border-radius: 26px; color: var(--ink); background: var(--flaeche); box-shadow: 0 24px 70px #0007; }
 .dialog::backdrop { background: #0f141266; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 
+.book { display: flex; flex-direction: column; gap: 10px; padding: 14px 0; border-bottom: 1px solid var(--linie); }
+.book:last-child { border-bottom: 0; }
+.book-title { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.book .inline { align-items: end; }
+.book .big-row > .inline { flex-wrap: nowrap; gap: 0; }
+.book .inline label { flex: 1 1 120px; }
+
 /* ---------- Dashboard ---------- */
 .dash, .settings { display: flex; flex-direction: column; gap: 16px; }
 .settings { max-width: 680px; }
@@ -376,11 +397,15 @@ th, td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--lini
   .grid2 { grid-template-columns: 1fr; }
 }
 @media (max-width: 640px) {
-  .kopf { height: 58px; padding: 0 16px; }
-  .kopf h1 { font-size: 19px; }
+  html { --kopf: calc(54px + env(safe-area-inset-top)); }
+  .kopf { padding-inline: 16px; }
+  .pfad { gap: 0; margin-left: -6px; }
+  .pfad button { font-size: 15px; padding: 0 6px; }
+  /* In der Tiefe gehört die Breite dem Pfad */
+  .badge[data-tief] { display: none; }
   .nur-breit { display: none; }
   .badge { font-size: 12.5px; padding: 0 11px; }
-  .map { height: calc(100dvh - 58px - env(safe-area-inset-top)); }
+  .map { height: calc(100dvh - var(--kopf)); }
   .ebene-dashboard main, .ebene-einstellungen main { padding-inline: 12px; }
   .glas { padding: 15px; }
   .tile { padding: 13px; }
@@ -390,7 +415,7 @@ th, td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--lini
   .leiste { left: 12px; right: 12px; transform: none; }
   .leiste[data-weg] { transform: translateY(130%); }
   .leiste button { flex: 1; flex-direction: column; justify-content: center; gap: 2px; min-height: 54px; padding: 0; font-size: 12px; }
-  .karte { inset: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom)); border-radius: 24px; }
+  .karte { inset: var(--kopf) 8px max(8px, env(safe-area-inset-bottom)); border-radius: 24px; }
   .karte-text { padding: 12px; gap: 12px; }
   .karte-kopf { padding: 10px 12px; }
   .area-head { gap: 14px; }

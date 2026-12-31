@@ -4,7 +4,7 @@ import { create } from 'zustand'
 import type { DataFile } from './types'
 import { demoData, DEMO_TODAY } from './lib/demo'
 import { checkRepoAccess, describeError, type RepoConfig } from './lib/github'
-import { emptyData } from './lib/merge'
+import { emptyData, normalize } from './lib/merge'
 import { load, save } from './lib/storage'
 import { SyncEngine, type Cache, type SyncState } from './lib/sync'
 
@@ -28,10 +28,17 @@ interface State {
 let engine: SyncEngine | null = null
 const idle: SyncState = { status: 'idle', error: null, lastSyncAt: null }
 
+/** Zwischenspeicher einer älteren App-Version um fehlende Listen ergänzen */
+function loadDemo(): DataFile {
+  const saved = load<DataFile | null>('demo', null)
+  return saved ? normalize(saved) : demoData()
+}
+
 export const useStore = create<State>()((set, get) => {
   const start = (connection: Connection) => {
     engine?.stop()
     const cache = load<Cache>('cache', { data: emptyData(), sha: null, etag: null, dirty: false })
+    cache.data = normalize(cache.data)
     engine = new SyncEngine(
       connection,
       connection.device,
@@ -47,7 +54,7 @@ export const useStore = create<State>()((set, get) => {
   }
   return {
     mode: 'demo',
-    data: load<DataFile | null>('demo', null) ?? demoData(),
+    data: loadDemo(),
     sync: idle,
     connection: null,
     init: () => {
@@ -79,7 +86,7 @@ export const useStore = create<State>()((set, get) => {
       engine = null
       save('connection', null)
       save('cache', null)
-      set({ mode: 'demo', connection: null, sync: idle, data: load<DataFile | null>('demo', null) ?? demoData() })
+      set({ mode: 'demo', connection: null, sync: idle, data: loadDemo() })
     },
     resetDemo: () => {
       save('demo', null)
@@ -99,7 +106,7 @@ export function useToday(): string {
 /** Pflichtfelder für neue Datensätze */
 export const fresh = () => ({ id: crypto.randomUUID(), updatedAt: new Date().toISOString(), deleted: false })
 
-type Collection = 'areas' | 'goals' | 'steps' | 'entries'
+type Collection = 'areas' | 'goals' | 'steps' | 'books' | 'entries'
 
 /** Datensatz anlegen oder ändern (updatedAt wird gesetzt) */
 export function put<C extends Collection>(c: C, record: DataFile[C][number]) {

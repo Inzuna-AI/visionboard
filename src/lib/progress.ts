@@ -1,6 +1,6 @@
 // Fortschritt wird immer aus Schritten und Einträgen berechnet, nie gespeichert.
 // Dadurch lässt sich jeder Stand in der Vergangenheit zeichnen (Verlauf im Dashboard).
-import type { AreaId, DataFile, Goal } from '../types'
+import type { AreaId, Book, DataFile, Goal } from '../types'
 
 export const YEAR = 2027
 export const YEAR_START = `${YEAR}-01-01`
@@ -33,9 +33,19 @@ export const entriesOf = (d: DataFile, id: string) =>
     .filter((e) => e.goalId === id)
     .sort((a, b) => a.date.localeCompare(b.date) || a.updatedAt.localeCompare(b.updatedAt))
 
-/** Aktueller Wert: erledigte Schritte, Summe oder letzter Stand */
+export const booksOf = (d: DataFile, id: string) =>
+  live(d.books)
+    .filter((b) => b.goalId === id)
+    .sort((a, b) => a.sortOrder - b.sortOrder)
+
+/** Erreichte Seite in einem Buch */
+export const pageAt = (d: DataFile, b: Book, date: string) =>
+  Math.min(b.pages, entriesOf(d, b.goalId).filter((e) => e.bookId === b.id && e.date <= date).at(-1)?.value ?? 0)
+
+/** Aktueller Wert: erledigte Schritte, gelesene Bücher (anteilig), Summe oder letzter Stand */
 export function valueAt(d: DataFile, g: Goal, date: string): number {
   if (g.kind === 'schritte') return stepsOf(d, g.id).filter((s) => s.doneAt && s.doneAt <= date).length
+  if (g.kind === 'lesen') return booksOf(d, g.id).reduce((sum, b) => sum + pageAt(d, b, date) / b.pages, 0)
   const e = entriesOf(d, g.id).filter((x) => x.date <= date)
   if (g.kind === 'summe') return e.reduce((sum, x) => sum + x.value, 0)
   return e.at(-1)?.value ?? g.start
@@ -116,3 +126,15 @@ export const num = (n: number) => n.toLocaleString('de-DE', { maximumFractionDig
 export const amount = (n: number, unit: string) => `${num(n)}${unit ? ` ${unit}` : ''}`
 export const day = (d: string) => `${d.slice(8, 10)}.${d.slice(5, 7)}.${d.slice(0, 4)}`
 export const MONTHS = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez']
+
+/** Stand in Worten, z. B. „4 von 12 Büchern fertig · 1.240 Seiten gelesen“ */
+export function summary(d: DataFile, g: Goal, date: string): string {
+  if (g.kind === 'schritte') return `${valueAt(d, g, date)} von ${targetOf(d, g)} Schritten erledigt`
+  if (g.kind === 'lesen') {
+    const books = booksOf(d, g.id)
+    const pages = books.reduce((sum, b) => sum + pageAt(d, b, date), 0)
+    const done = books.filter((b) => pageAt(d, b, date) >= b.pages).length
+    return `${done} von ${num(g.target)} ${g.target === 1 ? 'Buch' : 'Büchern'} fertig · ${num(pages)} Seiten gelesen`
+  }
+  return `${num(valueAt(d, g, date))} von ${amount(g.target, g.unit)}`
+}

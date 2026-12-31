@@ -48,6 +48,16 @@ export function closePanel() {
   }
 }
 
+/** Zu einer Stelle im Pfad springen: weiter oben = so viele Schritte zurück, sonst die aktuelle Fläche ersetzen */
+export function goPath(path: string[]) {
+  const now = parts()
+  const back = now.length - path.length
+  if (back === 0 && path.every((k, i) => k === now[i])) return
+  if (back > 0 && depth() >= back && path.every((k, i) => k === now[i])) return window.history.go(-back)
+  window.history.replaceState({ tiefe: depth() }, '', `#/${path.join('/')}`)
+  window.dispatchEvent(new PopStateEvent('popstate'))
+}
+
 export function goTo(page: Page) {
   push(page === 'board' ? [] : [page])
 }

@@ -2,7 +2,7 @@ import { useStore, useToday } from '../store'
 import type { Goal } from '../types'
 import { areaOf } from '../lib/areas'
 import { openPanel } from '../lib/nav'
-import { amount, day, pct, planAt, progressAt, statusOf, targetOf, valueAt } from '../lib/progress'
+import { day, pct, planAt, progressAt, statusOf, summary } from '../lib/progress'
 import { Bar, StatusChip } from './ui'
 
 export function GoalCard({ goal, showArea }: { goal: Goal; showArea?: boolean }) {
@@ -20,9 +20,7 @@ export function GoalCard({ goal, showArea }: { goal: Goal; showArea?: boolean })
       <Bar value={p} plan={planAt(data, goal, today)} label={`Fortschritt ${goal.title}`} />
       <span className="goal-row">
         <small>
-          {goal.kind === 'schritte'
-            ? `${valueAt(data, goal, today)} von ${targetOf(data, goal)} Schritten`
-            : `${amount(valueAt(data, goal, today), '')} von ${amount(goal.target, goal.unit)}`}
+          {summary(data, goal, today)}
           {' · '}bis {day(goal.due).slice(0, 6)}
         </small>
         <StatusChip status={statusOf(data, goal, today)} />

@@ -4,7 +4,9 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNo
 import { closePanel, origins } from '../lib/nav'
 import { Icon } from './ui'
 
-const DURATION = 950
+/** Dauer von Drehung und Zoom in ms; das CSS nutzt denselben Wert als --dauer */
+const DURATION = 450
+document.documentElement.style.setProperty('--dauer', `${DURATION}ms`)
 const EASING = 'cubic-bezier(.62,.02,.2,1)'
 
 interface Rect { x: number; y: number; w: number; h: number }
@@ -34,8 +36,10 @@ function findOrigin(key: string, below: HTMLElement | null): HTMLElement | null 
 let started = false
 export const markStarted = () => { started = true }
 
-export function FlipPanel({ id, ton, front, title, closing, covered, onClosed, children }: {
+export function FlipPanel({ id, ton, front, title, closing, covered, landing, onClosed, children }: {
   id: string
+  /** Fläche, auf die sich das Panel zudreht (beim Sprung über mehrere Ebenen nicht die eigene) */
+  landing: string
   ton?: string
   front: ReactNode
   title: string
@@ -51,17 +55,22 @@ export function FlipPanel({ id, ton, front, title, closing, covered, onClosed, c
   const running = useRef<Animation[]>([])
   const [open, setOpen] = useState(!started)
 
-  const below = useCallback(() => scene.current?.previousElementSibling as HTMLElement | null, [])
+  const below = useCallback(() => {
+    // Die nächste Ebene darunter, die offen bleibt
+    let el = scene.current?.previousElementSibling
+    while (el?.classList.contains('schliesst')) el = el.previousElementSibling
+    return el as HTMLElement | null
+  }, [])
 
   /** Animation von der Ursprungsfläche zum vollen Bild; ohne Ursprung oder mit reduzierter Bewegung nur einblenden */
-  const play = useCallback((direction: 'normal' | 'reverse') => {
+  const play = useCallback((direction: 'normal' | 'reverse', target: string, fade = false) => {
     const c = card.current!
-    const from = findOrigin(id, below())
+    const from = fade ? null : findOrigin(target, below())
     const timing: KeyframeAnimationOptions = { duration: DURATION, easing: EASING, fill: 'both', direction }
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (!from || reduced) {
       c.classList.add('ist-offen')
-      return [c.animate([{ opacity: 0 }, { opacity: 1 }], { ...timing, duration: 200 })]
+      return [c.animate([{ opacity: 0 }, { opacity: 1 }], { ...timing, duration: 180 })]
     }
     c.classList.remove('ist-offen')
     const o = restingRect(from)
@@ -70,7 +79,7 @@ export function FlipPanel({ id, ton, front, title, closing, covered, onClosed, c
     const radius = round.endsWith('%') ? `${o.w / 2}px` : round
     const layer = below()
     layer?.style.setProperty('--zoom-x', `${o.x + o.w / 2}px`)
-    layer?.style.setProperty('--zoom-y', `${o.y + o.h / 2 + (layer?.scrollTop ?? 0)}px`)
+    layer?.style.setProperty('--zoom-y', `${o.y + o.h / 2 + (layer ? layer.scrollTop - layer.offsetTop : 0)}px`)
     const px = (r: Rect) => ({ left: `${r.x}px`, top: `${r.y}px`, width: `${r.w}px`, height: `${r.h}px`, right: 'auto', bottom: 'auto' })
     return [
       c.animate(
@@ -89,7 +98,7 @@ export function FlipPanel({ id, ton, front, title, closing, covered, onClosed, c
         timing,
       ),
     ]
-  }, [below, id])
+  }, [below])
 
   const stop = () => {
     running.current.forEach((a) => a.cancel())
@@ -98,14 +107,14 @@ export function FlipPanel({ id, ton, front, title, closing, covered, onClosed, c
 
   useLayoutEffect(() => {
     if (!started) return
-    const anims = play('normal')
+    const anims = play('normal', id)
     running.current = anims
     anims[0].onfinish = () => {
       setOpen(true)
       stop()
     }
     return () => anims.forEach((a) => a.cancel())
-  }, [play])
+  }, [play, id])
 
   useEffect(() => {
     closeBtn.current?.focus({ preventScroll: true })
@@ -120,23 +129,24 @@ export function FlipPanel({ id, ton, front, title, closing, covered, onClosed, c
     wasClosing.current = closing
     // Läuft noch eine Drehung, geht es von dort aus zurück, sonst von der offenen Fläche
     if (running.current.length) running.current.forEach((a) => a.reverse())
-    else if (closing) running.current = play('reverse')
+    else if (closing) running.current = play('reverse', landing, covered)
     setOpen(false)
     if (!running.current.length) return
     running.current[0].onfinish = () => {
       if (closing) {
-        findOrigin(id, below())?.focus({ preventScroll: true })
+        if (!covered) findOrigin(landing, below())?.focus({ preventScroll: true })
         origins.delete(id)
+        origins.delete(landing)
         done.current()
       } else {
         setOpen(true)
         stop()
       }
     }
-  }, [closing, play, below, id])
+  }, [closing, play, below, id, landing, covered])
 
   return (
-    <div ref={scene} className={`szene${closing ? ' schliesst' : ''}`} data-ton={ton} inert={covered || closing} role="dialog" aria-modal="true" aria-label={title}>
+    <div ref={scene} className={`szene${closing ? ' schliesst' : ''}`} data-ton={ton} inert={covered || closing} role="region" aria-label={title}>
       <div className="szene-zoom" data-covered={covered || undefined}>
         <div ref={card} className={`karte${open ? ' ist-offen' : ''}`}>
           <div className="seite vorn" aria-hidden="true">{front}</div>

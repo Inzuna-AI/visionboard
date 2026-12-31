@@ -48,7 +48,21 @@ export function demoData(): DataFile {
   monthly(goal('familie', 'Spieleabende', 'summe', 'Abende', 0, 40, '12-31'), [4, 3, 2, 2, 1, 2])
 
   monthly(goal('lena', 'Regelmäßig Sport', 'summe', 'Einheiten', 0, 100, '12-31'), [9, 8, 10, 7, 9, 8])
-  monthly(goal('lena', 'Bücher lesen', 'summe', 'Bücher', 0, 12, '12-31'), [1, 1, 0, 1, 1, 1])
+  const lesen = goal('lena', 'Bücher lesen', 'lesen', 'Bücher', 0, 8, '12-31')
+  // Je Buch: Seitenzahl und erreichte Seite an bestimmten Tagen
+  const books: Array<[string, number, Array<[string, number]>]> = [
+    ['Krimi vom Flohmarkt', 320, [['01-12', 140], ['01-30', 320]]],
+    ['Reisebericht', 260, [['02-15', 120], ['03-06', 260]]],
+    ['Familienroman', 480, [['03-28', 150], ['04-20', 360], ['05-09', 480]]],
+    ['Sachbuch Garten', 210, [['05-30', 60], ['06-24', 135]]],
+    ['Kurzgeschichten', 180, []],
+  ]
+  books.forEach(([title, pages, read], i) => {
+    const bookId = `${lesen}-b${i}`
+    d.books.push({ ...base, id: bookId, goalId: lesen, title, pages, sortOrder: i })
+    read.forEach(([date, value], k) =>
+      d.entries.push({ ...base, id: `${bookId}-e${k}`, goalId: lesen, bookId, date: `2027-${date}`, value, note: '' }))
+  })
   steps(goal('lena', 'Kurs abschließen', 'schritte', '', 0, 0, '10-31'), [
     ['Kurs auswählen', '02-15', '02-10'],
     ['Anmelden', '03-01', '02-27'],

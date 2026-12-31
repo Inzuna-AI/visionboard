@@ -22,6 +22,7 @@ Wird immer aus Schritten und Einträgen berechnet, nie gespeichert (`src/lib/pro
 |---|---|
 | Schritte | erledigte von allen Schritten |
 | Sammeln | Summe der Einträge im Verhältnis zum Zielwert |
+| Lesen | gelesene Bücher, angefangene anteilig nach Seiten |
 | Stand | letzter Wert zwischen Start- und Zielwert |
 
 Bereiche und Gesamtwert sind Durchschnitte, jedes Ziel zählt gleich viel. Der Plan läuft gleichmäßig bis zum Zieldatum, bei Schritten nach deren Terminen.

@@ -3,7 +3,7 @@ import type { AreaId } from '../types'
 import { AREAS } from './areas'
 import { demoData, DEMO_TODAY } from './demo'
 import { layout, type Box } from './layout'
-import { activity, elapsed, goalsOf, meanProgress, planAt, progressAt, samples, statusOf } from './progress'
+import { activity, elapsed, goalsOf, meanProgress, planAt, progressAt, samples, statusOf, summary, valueAt } from './progress'
 
 const d = demoData()
 const g = (title: string) => d.goals.find((x) => x.title === title)!
@@ -28,6 +28,16 @@ describe('Fortschritt', () => {
   it('plant Schritte nach Termin und den Rest gleichmäßig', () => {
     expect(planAt(d, g('Sommerurlaub planen'), DEMO_TODAY)).toBeCloseTo(4 / 5)
     expect(planAt(d, g('Sparplan besparen'), '2027-12-31')).toBe(1)
+  })
+  it('zählt gelesene Seiten: fertige Bücher ganz, angefangene anteilig', () => {
+    const lesen = g('Bücher lesen')
+    expect(valueAt(d, lesen, DEMO_TODAY)).toBeCloseTo(3 + 135 / 210)
+    expect(progressAt(d, lesen, DEMO_TODAY)).toBeCloseTo((3 + 135 / 210) / 8)
+    expect(progressAt(d, lesen, '2027-01-12')).toBeCloseTo(140 / 320 / 8)
+    expect(summary(d, lesen, DEMO_TODAY)).toBe('3 von 8 Büchern fertig · 1.195 Seiten gelesen')
+    // Seitenzahl nachträglich verkleinert: nie mehr als 100 %
+    const smaller = { ...d, books: d.books.map((b) => ({ ...b, pages: 100 })) }
+    expect(valueAt(smaller, lesen, DEMO_TODAY)).toBe(4)
   })
   it('läuft ohne Ziele und vor Jahresbeginn', () => {
     expect(meanProgress(d, [], DEMO_TODAY)).toBe(0)

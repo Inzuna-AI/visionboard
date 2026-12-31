@@ -5,7 +5,7 @@ export const SCHEMA = 1
 const TOMBSTONE_DAYS = 30
 
 export function emptyData(): DataFile {
-  return { schemaVersion: SCHEMA, areas: [], goals: [], steps: [], entries: [] }
+  return { schemaVersion: SCHEMA, areas: [], goals: [], steps: [], books: [], entries: [] }
 }
 
 /** Fehlende Listen ergänzen; wirft bei Daten einer neueren App-Version. */
@@ -43,6 +43,7 @@ export function mergeData(local: DataFile, remote: DataFile): DataFile {
     areas: mergeList(local.areas, remote.areas),
     goals: mergeList(local.goals, remote.goals),
     steps: mergeList(local.steps, remote.steps),
+    books: mergeList(local.books, remote.books),
     entries: mergeList(local.entries, remote.entries),
   }
 }
@@ -56,6 +57,7 @@ export function prune(d: DataFile, now = Date.now()): DataFile {
     areas: d.areas.filter(keep),
     goals: d.goals.filter(keep),
     steps: d.steps.filter(keep),
+    books: d.books.filter(keep),
     entries: d.entries.filter(keep),
   }
 }

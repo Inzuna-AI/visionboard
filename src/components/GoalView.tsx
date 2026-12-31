@@ -2,9 +2,10 @@ import { useState, type FormEvent } from 'react'
 import { fresh, put, remove, useStore, useToday } from '../store'
 import type { Goal } from '../types'
 import {
-  amount, day, elapsed, entriesOf, num, pct, planAt, planSamples, progressAt, samples, statusOf, stepsOf, targetOf, valueAt, YEAR_START,
+  amount, day, elapsed, entriesOf, num, pct, planAt, planSamples, progressAt, samples, statusOf, stepsOf, summary, valueAt, YEAR_START,
 } from '../lib/progress'
 import { closePanel } from '../lib/nav'
+import { Books } from './Books'
 import { LineChart } from './charts'
 import { GoalForm, parseNum } from './GoalForm'
 import { Bar, Icon, StatusChip } from './ui'
@@ -29,14 +30,14 @@ export function GoalView({ goal }: { goal: Goal }) {
         </div>
         <Bar value={p} plan={plan} label="Fortschritt" />
         <p className="muted">
-          {goal.kind === 'schritte'
-            ? `${valueAt(data, goal, today)} von ${targetOf(data, goal)} Schritten erledigt`
-            : `${amount(valueAt(data, goal, today), goal.unit)} von ${amount(goal.target, goal.unit)}`}
+          {summary(data, goal, today)}
           {' · '}Plan für heute {pct(plan)} · bis {day(goal.due)}
         </p>
         {goal.note && <p>{goal.note}</p>}
       </section>
-      {goal.kind === 'schritte' ? <Steps goal={goal} today={today} /> : <Values goal={goal} today={today} />}
+      {goal.kind === 'schritte' && <Steps goal={goal} today={today} />}
+      {goal.kind === 'lesen' && <Books goal={goal} today={today} />}
+      {(goal.kind === 'summe' || goal.kind === 'stand') && <Values goal={goal} today={today} />}
       <div className="actions actions-start">
         <button type="button" className="btn" onClick={() => setEdit(true)}><Icon name="stift" size={18} />Bearbeiten</button>
         <button type="button" className="btn" onClick={del}><Icon name="weg" size={18} />Löschen</button>

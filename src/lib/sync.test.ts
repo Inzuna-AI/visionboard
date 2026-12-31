@@ -13,6 +13,12 @@ const file = (...goals: Goal[]): DataFile => ({ ...emptyData(), goals })
 const titles = (d: DataFile) => d.goals.map((g) => g.title).sort()
 
 describe('Zusammenführen', () => {
+  it('führt Bücher zusammen und ergänzt sie in alten Daten', () => {
+    const book = (id: string) => ({ id, goalId: 'a', title: id, pages: 100, sortOrder: 0, updatedAt: T1, deleted: false })
+    const m = mergeData({ ...emptyData(), books: [book('x')] }, { ...emptyData(), books: [book('y')] })
+    expect(m.books.map((b) => b.id).sort()).toEqual(['x', 'y'])
+    expect(normalize({ schemaVersion: 1, goals: [] }).books).toEqual([])
+  })
   it('nimmt je Datensatz den neueren Stand', () => {
     const m = mergeData(file(goal('a', 'alt', T1), goal('b', 'nur hier', T1)), file(goal('a', 'neu', T2)))
     expect(titles(m)).toEqual(['neu', 'nur hier'])

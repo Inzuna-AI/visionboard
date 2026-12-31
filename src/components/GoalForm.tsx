@@ -8,6 +8,7 @@ import { Choice } from './ui'
 const KINDS: Array<{ key: GoalKind; label: string; help: string }> = [
   { key: 'schritte', label: 'Schritte', help: 'Eine Liste zum Abhaken, z. B. Urlaub planen' },
   { key: 'summe', label: 'Sammeln', help: 'Einträge werden addiert, z. B. gelaufene Kilometer' },
+  { key: 'lesen', label: 'Lesen', help: 'Bücher mit Seitenzahl. Angefangene Bücher zählen anteilig' },
   { key: 'stand', label: 'Stand', help: 'Der letzte Wert zählt, z. B. ein Kontostand' },
 ]
 
@@ -38,14 +39,14 @@ export function GoalForm({ goal, area, onClose }: { goal?: Goal; area?: AreaId; 
     const t = parseNum(target)
     const s = kind === 'stand' ? parseNum(start) : 0
     if (!title.trim()) return setError('Bitte gib dem Ziel einen Namen.')
-    if (kind === 'summe' && !(t > 0)) return setError('Bitte gib als Zielwert eine Zahl über 0 ein.')
+    if ((kind === 'summe' || kind === 'lesen') && !(t > 0)) return setError('Bitte gib als Zielwert eine Zahl über 0 ein.')
     if (kind === 'stand' && (Number.isNaN(t) || Number.isNaN(s) || s === t)) {
       return setError('Start- und Zielwert müssen zwei verschiedene Zahlen sein.')
     }
     const base = goal ?? { ...fresh(), sortOrder: Math.max(0, ...goalsOf(data).map((g) => g.sortOrder)) + 1 }
     put('goals', {
       ...base, area: where, title: title.trim(), note: note.trim(), kind,
-      unit: kind === 'schritte' ? '' : unit.trim(), start: s, target: kind === 'schritte' ? 0 : t, due: due || YEAR_END,
+      unit: kind === 'schritte' ? '' : kind === 'lesen' ? 'Bücher' : unit.trim(), start: s, target: kind === 'schritte' ? 0 : t, due: due || YEAR_END,
     })
     if (!goal && kind === 'schritte') {
       list.split('\n').map((x) => x.trim()).filter(Boolean).forEach((x, i) =>
@@ -68,7 +69,10 @@ export function GoalForm({ goal, area, onClose }: { goal?: Goal; area?: AreaId; 
             <small>{KINDS.find((k) => k.key === kind)!.help}</small>
           </div>
         )}
-        {kind !== 'schritte' && (
+        {kind === 'lesen' && (
+          <label>Wie viele Bücher sollen es werden?<input inputMode="numeric" value={target} onChange={(e) => setTarget(e.target.value)} /></label>
+        )}
+        {(kind === 'summe' || kind === 'stand') && (
           <div className="fields">
             {kind === 'stand' && <label>Startwert<input inputMode="decimal" value={start} onChange={(e) => setStart(e.target.value)} /></label>}
             <label>Zielwert<input inputMode="decimal" value={target} onChange={(e) => setTarget(e.target.value)} /></label>
