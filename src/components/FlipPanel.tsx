@@ -5,7 +5,7 @@ import { closePanel, origins } from '../lib/nav'
 import { Icon } from './ui'
 
 /** Dauer von Drehung und Zoom in ms; das CSS nutzt denselben Wert als --dauer */
-const DURATION = 450
+const DURATION = 700
 document.documentElement.style.setProperty('--dauer', `${DURATION}ms`)
 const EASING = 'cubic-bezier(.62,.02,.2,1)'
 
