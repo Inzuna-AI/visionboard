@@ -6,6 +6,7 @@ const PATHS: Record<string, ReactNode> = {
   familie: <><path d="M3.5 11.5 12 4.5l8.5 7" /><path d="M5.5 10v9.5h13V10" /><path d="M12 16.6c-2-1.3-3-2.3-3-3.5a1.6 1.6 0 0 1 3-.8 1.6 1.6 0 0 1 3 .8c0 1.2-1 2.2-3 3.5Z" /></>,
   aktien: <><path d="M4 4v16h16" /><path d="m7.5 14.5 3.5-4 3 2.5 5-6" /><path d="M15.5 7H19v3.5" /></>,
   immobilien: <><path d="M5 20V5.5L13 4v16" /><path d="M13 9.5h6V20" /><path d="M3 20h18M8 8.5h2M8 12h2M8 15.5h2M16 13h.01M16 16.5h.01" /></>,
+  retro: <><path d="M4 5.5h11v8H9l-3 2.8v-2.8H4z" /><path d="M18 9h2.5v8H19v2.5L16 17h-4.5" /></>,
   board: <><circle cx="12" cy="12" r="3" /><circle cx="5" cy="5.5" r="2" /><circle cx="19" cy="5.5" r="2" /><circle cx="5" cy="18.5" r="2" /><circle cx="19" cy="18.5" r="2" /><path d="m6.5 7 3.2 3M17.5 7l-3.2 3M6.5 17l3.2-3M17.5 17l-3.2-3" /></>,
   dashboard: <><path d="M4 20V11M10 20V4M16 20v-7M21 20H3" /></>,
   einstellungen: <><path d="M4 7h9M17 7h3M4 17h3M11 17h9" /><circle cx="15" cy="7" r="2" /><circle cx="9" cy="17" r="2" /></>,

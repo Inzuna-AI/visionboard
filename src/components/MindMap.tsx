@@ -5,8 +5,9 @@ import { AREAS, areaOf } from '../lib/areas'
 import { branch, edge, layout, type Box } from '../lib/layout'
 import { openPanel } from '../lib/nav'
 import { elapsed, goalsOf, meanProgress, pct, progressAt, YEAR } from '../lib/progress'
+import { retrosOf } from '../lib/rich'
 import { useSize } from '../lib/useSize'
-import { AreaIcon, Bar, Ring } from './ui'
+import { AreaIcon, Bar, Icon, Ring } from './ui'
 
 const pos = (b: Box): CSSProperties => ({ left: b.x, top: b.y, width: b.w, height: b.h })
 
@@ -22,6 +23,7 @@ export function MindMap() {
     const counts = Object.fromEntries(AREAS.map((a) => [a.id, groups[a.id].length])) as Record<AreaId, number>
     return size.w ? layout(size.w, size.h, counts) : null
   }, [size.w, size.h, groups])
+  const retros = retrosOf(data).length
   const total = meanProgress(data, goalsOf(data), today)
 
   return (
@@ -35,6 +37,9 @@ export function MindMap() {
                 {a.goals.map((g, k) => <path key={k} className="ray" d={branch(a.sun, edge(a.sun, g), false)} />)}
               </g>
             ))}
+            <g data-ton="blau">
+              <path className="trunk" d={branch(l.wide ? l.center : l.areas.at(-1)!.sun, l.retro, !l.wide)} />
+            </g>
           </svg>
 
           <button type="button" className="node center" style={pos(l.center)} data-flip="stand" onClick={(e) => openPanel('stand', e.currentTarget)}>
@@ -78,6 +83,15 @@ export function MindMap() {
               </div>
             )
           })}
+
+          <div data-ton="blau">
+            <button type="button" className="node sun" style={pos(l.retro)} data-flip="retro" onClick={(e) => openPanel('retro', e.currentTarget)}>
+              <Ring value={retros / 12} width={4.5} />
+              <Icon name="retro" size={28 * l.scale} />
+              <span className="sun-name">Retrospektive</span>
+              <span className="sun-pct">{retros} von 12</span>
+            </button>
+          </div>
 
           <button type="button" className="node year" style={pos(l.year)} data-flip="stand" onClick={(e) => openPanel('stand', e.currentTarget)}>
             <span className="goal-row">

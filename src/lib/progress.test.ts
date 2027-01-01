@@ -54,7 +54,7 @@ describe('Mindmap', () => {
     for (const n of [0, 1, 2, 3, 4, 5, 6, 9]) {
       it(`${w}×${h} mit ${n} Zielen: nichts überlappt oder ragt heraus`, () => {
         const l = layout(w, h, Object.fromEntries(AREAS.map((a) => [a.id, n])) as Record<AreaId, number>)
-        const all = [l.center, l.year, ...l.areas.flatMap((a) => [a.sun, ...a.goals])]
+        const all = [l.center, l.year, l.retro, ...l.areas.flatMap((a) => [a.sun, ...a.goals])]
         for (const [i, a] of all.entries()) {
           expect(a.x).toBeGreaterThanOrEqual(0)
           expect(a.y).toBeGreaterThanOrEqual(0)

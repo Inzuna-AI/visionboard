@@ -1,7 +1,7 @@
 {
   "name": "visionboard",
   "private": true,
-  "version": "0.2.2",
+  "version": "0.3.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -12,6 +12,12 @@
     "lint": "eslint ."
   },
   "dependencies": {
+    "@tiptap/core": "^3.35.4",
+    "@tiptap/extension-list": "^3.35.4",
+    "@tiptap/extension-table": "^3.35.4",
+    "@tiptap/pm": "^3.35.4",
+    "@tiptap/react": "^3.35.4",
+    "@tiptap/starter-kit": "^3.35.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "zustand": "^5.1.0"

@@ -27,6 +27,12 @@ Wird immer aus Schritten und Einträgen berechnet, nie gespeichert (`src/lib/pro
 
 Bereiche und Gesamtwert sind Durchschnitte, jedes Ziel zählt gleich viel. Der Plan läuft gleichmäßig bis zum Zieldatum, bei Schritten nach deren Terminen.
 
+## Retrospektive
+
+Je Monat ein formatierter Freitext (`retros` in `data.json`, Editor: TipTap, wird erst bei Bedarf geladen). Ziele werden im Text verknüpft. Welcher Teil dann im Ziel erscheint, bestimmt `src/lib/rich.ts`: der Absatz, der Listenpunkt oder die Tabellenzeile; bei einer Überschrift der ganze Abschnitt. Der Text liegt nur in der Retrospektive, das Ziel zeigt ihn an.
+
+Schreiben beide gleichzeitig im selben Monat, gewinnt der zuletzt gespeicherte Text.
+
 ## Entwickeln
 
 ```bash

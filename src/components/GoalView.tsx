@@ -7,6 +7,7 @@ import {
 import { closePanel } from '../lib/nav'
 import { Books } from './Books'
 import { LineChart } from './charts'
+import { GoalRetros } from './Retro'
 import { GoalForm, parseNum } from './GoalForm'
 import { Bar, Icon, StatusChip } from './ui'
 
@@ -38,6 +39,7 @@ export function GoalView({ goal }: { goal: Goal }) {
       {goal.kind === 'schritte' && <Steps goal={goal} today={today} />}
       {goal.kind === 'lesen' && <Books goal={goal} today={today} />}
       {(goal.kind === 'summe' || goal.kind === 'stand') && <Values goal={goal} today={today} />}
+      <GoalRetros goal={goal} />
       <div className="actions actions-start">
         <button type="button" className="btn" onClick={() => setEdit(true)}><Icon name="stift" size={18} />Bearbeiten</button>
         <button type="button" className="btn" onClick={del}><Icon name="weg" size={18} />Löschen</button>

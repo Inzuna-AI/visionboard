@@ -4,11 +4,13 @@ import { Dashboard } from './components/Dashboard'
 import { FlipPanel, markStarted } from './components/FlipPanel'
 import { GoalView } from './components/GoalView'
 import { MindMap } from './components/MindMap'
+import { RetroMonth, RetroOverview } from './components/Retro'
 import { Settings } from './components/Settings'
 import { AreaIcon, Icon } from './components/ui'
 import { AREAS, areaOf } from './lib/areas'
 import { closePanel, goPath, goTo, useRoute, type Page } from './lib/nav'
 import { YEAR } from './lib/progress'
+import { isMonth, monthName } from './lib/rich'
 import { useStore } from './store'
 import type { AreaId, DataFile } from './types'
 
@@ -29,8 +31,14 @@ function panelFor(key: string, data: DataFile): Panel | null {
   if (key === 'stand') {
     return { title: `Jahr ${YEAR}`, front: <><span className="center-year">{YEAR}</span>Dashboard</>, body: <Dashboard /> }
   }
+  if (key === 'retro') {
+    return { title: 'Retrospektive', ton: 'blau', front: <><Icon name="retro" size={34} />Retrospektive</>, body: <RetroOverview /> }
+  }
   const [type, ...rest] = key.split('.')
   const id = rest.join('.')
+  if (type === 'monat' && isMonth(id)) {
+    return { title: `${monthName(id)} ${YEAR}`, ton: 'blau', front: monthName(id), body: <RetroMonth id={id} /> }
+  }
   if (type === 'bereich' && AREAS.some((a) => a.id === id)) {
     const a = areaOf(id as AreaId)
     return { title: a.name, ton: a.ton, front: <><AreaIcon id={a.id} size={34} />{a.name}</>, body: <AreaView id={a.id} /> }
@@ -68,8 +76,9 @@ export function App() {
   const crumbs = [{ label: NAV.find((n) => n.page === page)!.label, path: base as string[] }]
   panels.forEach((key, i) => {
     const goal = key.startsWith('ziel.') && data.goals.find((g) => `ziel.${g.id}` === key)
-    if (goal && panels[i - 1] !== `bereich.${goal.area}`) {
-      crumbs.push({ label: areaOf(goal.area).name, path: [...base, ...panels.slice(0, i), `bereich.${goal.area}`] })
+    const parent = goal ? `bereich.${goal.area}` : key.startsWith('monat.') ? 'retro' : null
+    if (parent && !panels.slice(0, i).includes(parent)) {
+      crumbs.push({ label: panelFor(parent, data)!.title, path: [...base, ...panels.slice(0, i), parent] })
     }
     crumbs.push({ label: panelFor(key, data)!.title, path: [...base, ...panels.slice(0, i + 1)] })
   })
@@ -81,7 +90,10 @@ export function App() {
   const anyOpen = panels.length > 0
   useEffect(() => {
     const esc = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && anyOpen && !document.querySelector('dialog[open]')) closePanel()
+      const el = document.activeElement as HTMLElement | null
+      // Im Text beendet Escape nur das Schreiben
+      if (e.key === 'Escape' && el?.isContentEditable) el.blur()
+      else if (e.key === 'Escape' && anyOpen && !document.querySelector('dialog[open]')) closePanel()
     }
     window.addEventListener('keydown', esc)
     return () => window.removeEventListener('keydown', esc)

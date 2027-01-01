@@ -35,7 +35,10 @@ function push(list: string[]) {
 export const origins = new Map<string, HTMLElement>()
 
 export function openPanel(key: string, el?: HTMLElement) {
-  if (parts().at(-1) === key) return
+  const now = parts()
+  if (now.at(-1) === key) return
+  // Querverweise (Ziel ↔ Retrospektive): Ist die Fläche weiter unten schon offen, dorthin zurück
+  if (now.includes(key)) return goPath(now.slice(0, now.indexOf(key) + 1))
   if (el) origins.set(key, el)
   push([...parts(), key])
 }
@@ -49,7 +52,9 @@ export function closePanel() {
 }
 
 /** Zu einer Stelle im Pfad springen: weiter oben = so viele Schritte zurück, sonst die aktuelle Fläche ersetzen */
-export function goPath(path: string[]) {
+export function goPath(wanted: string[]) {
+  // Jede Fläche kommt im Pfad nur einmal vor
+  const path = wanted.slice(0, wanted.indexOf(wanted.at(-1)!) + 1)
   const now = parts()
   const back = now.length - path.length
   if (back === 0 && path.every((k, i) => k === now[i])) return

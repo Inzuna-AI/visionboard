@@ -13,6 +13,14 @@ const file = (...goals: Goal[]): DataFile => ({ ...emptyData(), goals })
 const titles = (d: DataFile) => d.goals.map((g) => g.title).sort()
 
 describe('Zusammenführen', () => {
+  it('behält Retrospektiven beider Geräte, je Monat den neueren Text', () => {
+    const retro = (id: string, text: string, updatedAt: string) => ({ id, updatedAt, deleted: false, doc: { type: 'text', text } })
+    const m = mergeData(
+      { ...emptyData(), retros: [retro('2027-01', 'neu', T2), retro('2027-02', 'nur hier', T1)] },
+      { ...emptyData(), retros: [retro('2027-01', 'alt', T1), retro('2027-03', 'nur dort', T1)] },
+    )
+    expect(m.retros.map((r) => r.doc.text).sort()).toEqual(['neu', 'nur dort', 'nur hier'])
+  })
   it('führt Bücher zusammen und ergänzt sie in alten Daten', () => {
     const book = (id: string) => ({ id, goalId: 'a', title: id, pages: 100, sortOrder: 0, updatedAt: T1, deleted: false })
     const m = mergeData({ ...emptyData(), books: [book('x')] }, { ...emptyData(), books: [book('y')] })

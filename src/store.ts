@@ -106,7 +106,7 @@ export function useToday(): string {
 /** Pflichtfelder für neue Datensätze */
 export const fresh = () => ({ id: crypto.randomUUID(), updatedAt: new Date().toISOString(), deleted: false })
 
-type Collection = 'areas' | 'goals' | 'steps' | 'books' | 'entries'
+type Collection = 'areas' | 'goals' | 'steps' | 'books' | 'entries' | 'retros'
 
 /** Datensatz anlegen oder ändern (updatedAt wird gesetzt) */
 export function put<C extends Collection>(c: C, record: DataFile[C][number]) {

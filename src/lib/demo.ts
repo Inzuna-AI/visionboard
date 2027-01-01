@@ -1,6 +1,6 @@
 // Frei erfundene Beispieldaten für die Testversion. Hier gehören nie echte Ziele oder Beträge hinein:
 // Dieses Repository ist öffentlich.
-import type { AreaId, DataFile, GoalKind } from '../types'
+import type { AreaId, DataFile, GoalKind, RichNode } from '../types'
 import { emptyData } from './merge'
 
 /** Gezeigter Stand der Testversion, damit Diagramme und Balken schon etwas zeigen */
@@ -96,5 +96,34 @@ export function demoData(): DataFile {
     ['Banktermin', '05-31', '05-28'],
     ['Angebote vergleichen', '08-31'],
   ])
+
+  // Beispiel-Retrospektiven: freier Text mit verknüpften Zielen
+  const t = (text: string): RichNode => ({ type: 'text', text })
+  const z = (title: string): RichNode => ({ type: 'ziel', attrs: { id: d.goals.find((g) => g.title === title)!.id } })
+  const p = (...content: RichNode[]): RichNode => ({ type: 'paragraph', content })
+  const h = (...content: RichNode[]): RichNode => ({ type: 'heading', attrs: { level: 2 }, content })
+  const ul = (...items: RichNode[]): RichNode => ({ type: 'bulletList', content: items.map((x) => ({ type: 'listItem', content: [x] })) })
+  const todo = (...items: Array<[boolean, RichNode]>): RichNode => ({
+    type: 'taskList', content: items.map(([checked, x]) => ({ type: 'taskItem', attrs: { checked }, content: [x] })),
+  })
+  const row = (type: string, ...cells: RichNode[][]): RichNode => ({ type: 'tableRow', content: cells.map((c) => ({ type, content: [p(...c)] })) })
+  const retro = (id: string, ...content: RichNode[]) => d.retros.push({ ...base, id, doc: { type: 'doc', content } })
+  retro('2027-04',
+    p(t('Ruhiger Monat. Wir haben mehr draußen gemacht als gedacht. '), z('Gemeinsame Ausflüge')),
+    todo([true, p(t('Anreise endlich klären '), z('Sommerurlaub planen'))], [true, p(t('Termine für den Mai eintragen'))]),
+  )
+  retro('2027-05',
+    h(t('Das lief gut')),
+    ul(p(t('Der Familienroman ist durch, das nächste Buch liegt bereit. '), z('Bücher lesen')), p(t('Laufen klappt inzwischen auch bei Regen. '), z('Laufen gehen'))),
+    h(t('Das nehmen wir uns vor '), z('Spieleabende')),
+    p(t('Im Mai gab es nur einen. Unter der Woche sind wir abends zu müde.')),
+    todo([false, p(t('Freitag als festen Abend ausprobieren'))], [true, p(t('Neues Spiel aussuchen'))]),
+    h(t('Überblick')),
+    { type: 'table', content: [
+      row('tableHeader', [t('Thema')], [t('Wie war es?')], [t('Nächster Schritt')]),
+      row('tableCell', [z('Regelmäßig Sport')], [t('gut')], [t('so weitermachen')]),
+      row('tableCell', [z('Kurs abschließen')], [t('zu wenig Zeit')], [t('sonntags eine Stunde')]),
+    ] },
+  )
   return d
 }

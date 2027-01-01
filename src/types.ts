@@ -59,6 +59,20 @@ export interface Entry extends BaseRecord {
   note: string
 }
 
+/** Knoten des formatierten Textes (Format des Editors TipTap) */
+export interface RichNode {
+  type: string
+  attrs?: Record<string, unknown>
+  content?: RichNode[]
+  text?: string
+  marks?: Array<{ type: string }>
+}
+
+/** Retrospektive eines Monats; id = JJJJ-MM. Verknüpfte Ziele stehen als Knoten „ziel“ im Text */
+export interface Retro extends BaseRecord {
+  doc: RichNode
+}
+
 export interface DataFile {
   schemaVersion: 1
   areas: AreaRecord[]
@@ -66,6 +80,7 @@ export interface DataFile {
   steps: Step[]
   books: Book[]
   entries: Entry[]
+  retros: Retro[]
 }
 
-export const COLLECTIONS = ['areas', 'goals', 'steps', 'books', 'entries'] as const
+export const COLLECTIONS = ['areas', 'goals', 'steps', 'books', 'entries', 'retros'] as const

@@ -23,6 +23,7 @@ export interface Layout {
   center: Box
   year: Box
   areas: AreaLayout[]
+  retro: Box
 }
 
 const CW = 1300
@@ -63,7 +64,8 @@ function wide(w: number, h: number, s: number, counts: Record<AreaId, number>): 
     scale: s,
     height: h,
     center: place(around(650, 400, 168, 168)),
-    year: place(around(650, 640, 300, 74)),
+    retro: place(around(650, 590, R, R)),
+    year: place(around(650, 714, 300, 56)),
     areas: AREAS.map(({ id }) => {
       const [x, y] = spots[id]
       const { slots, more } = visible(counts[id], id === 'familie' ? 5 : 6)
@@ -102,8 +104,11 @@ function tall(w: number, counts: Record<AreaId, number>): Layout {
     y += block + 40
     return { id, sun, goals, more }
   })
+  const retro = around(w / 2, y + R / 2 + 6, R + 16, R + 16)
+  y += R + 40
   return {
     wide: false,
+    retro,
     scale: 1,
     height: y + 80, // Platz für die Navigationsleiste
     center: around(w / 2, 74, 128, 128),
