@@ -230,9 +230,45 @@ small { font-size: 13.5px; }
 .map-stage:not([data-wide]) .center { font-size: 12.5px; }
 
 /* ---------- Balken und Ringe ---------- */
-.bar { position: relative; display: block; height: 12px; border-radius: 6px; background: var(--spur); }
-.bar-thin { height: 5px; }
-.bar-fill { display: block; height: 100%; border-radius: inherit; background: var(--strich); transition: width 0.6s ease; }
+/* Eingelassene Rinne, darin eine gewölbte Glasfüllung mit wanderndem Lichtschein */
+.bar {
+  --hoehe: 16px;
+  position: relative;
+  display: block;
+  height: var(--hoehe);
+  border-radius: 99px;
+  background: var(--spur);
+  box-shadow: inset 0 2px 4px #00000038, inset 0 0 0 1px #0000000f, 0 1px 0 #ffffff59;
+}
+.bar-thin { --hoehe: 9px; }
+.bar-fill {
+  position: relative;
+  display: block;
+  height: 100%;
+  overflow: hidden;
+  border-radius: inherit;
+  background:
+    linear-gradient(180deg, #ffffff73 0%, #ffffff1f 42%, transparent 52%, #00000038 100%),
+    linear-gradient(90deg, color-mix(in srgb, var(--ton2) 55%, var(--strich)), var(--strich) 65%, color-mix(in srgb, var(--strich) 78%, #fff));
+  box-shadow: inset 0 1px 1px #ffffff80, inset 0 -1px 1px #0000002e, 0 2px 7px -1px color-mix(in srgb, var(--strich) 65%, transparent);
+  transition: width 0.6s ease;
+}
+.bar-fill[data-leer] { display: none; }
+.bar-fill:not([data-leer]) { min-width: var(--hoehe); }
+.bar-fill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, #ffffff8c 50%, transparent 70%);
+  transform: translateX(-100%);
+  animation: lichtschein 5s ease-in-out infinite;
+}
+/* Verdeckte Ebenen brauchen keinen Lichtschein */
+[data-covered] .bar-fill::after { animation-play-state: paused; }
+@keyframes lichtschein {
+  0%, 45% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
 .bar-plan { position: absolute; top: -4px; bottom: -4px; width: 3px; margin-left: -1.5px; border-radius: 2px; background: var(--ink); box-shadow: 0 0 0 2px var(--flaeche); }
 .bar-plan-key { position: static; display: inline-block; height: 14px; margin: 0 8px 0 2px; vertical-align: -2px; }
 .ring { position: absolute; inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); pointer-events: none; }
@@ -488,4 +524,5 @@ th, td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--lini
 @media (prefers-reduced-motion: reduce) {
   .szene-zoom, .szene-zoom[data-covered] { transform: none; transition: opacity 0.2s, visibility 0s; }
   .node, .goal-card, .leiste, .bar-fill, .ring-value { transition: none; }
+  .bar-fill::after { animation: none; }
 }

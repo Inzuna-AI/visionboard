@@ -86,7 +86,7 @@ function wide(w: number, h: number, s: number, counts: Record<AreaId, number>): 
 function tall(w: number, counts: Record<AreaId, number>): Layout {
   const W = Math.min(w, 620)
   const off = (w - W) / 2
-  const [R, GH, GAP, PAD] = [104, 50, 10, 14]
+  const [R, GH, GAP, PAD] = [104, 60, 9, 14]
   const gx = PAD + R + 22
   let y = 226
   const areas = AREAS.map(({ id }, i): AreaLayout => {

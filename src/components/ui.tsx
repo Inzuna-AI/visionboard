@@ -37,7 +37,7 @@ export function Bar({ value, plan, label, thin }: { value: number; plan?: number
   const v = Math.round(value * 100)
   return (
     <span className={`bar${thin ? ' bar-thin' : ''}`} role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={v}>
-      <span className="bar-fill" style={{ width: `${v}%` }} />
+      <span className="bar-fill" data-leer={v <= 0 || undefined} style={{ width: `${v}%` }} />
       {plan !== undefined && <span className="bar-plan" style={{ left: `${Math.min(99.5, plan * 100)}%` }} />}
     </span>
   )
