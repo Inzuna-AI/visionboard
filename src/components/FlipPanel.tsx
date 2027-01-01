@@ -1,6 +1,7 @@
 // Die angeklickte Fläche dreht sich um die eigene Achse, wächst dabei auf Bildschirmgröße und zeigt
 // auf der Rückseite die Informationen. Die Ebene darunter zoomt gleichzeitig auf die Fläche zu.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { flushSync } from 'react-dom'
 import { closePanel, origins } from '../lib/nav'
 import { Icon } from './ui'
 
@@ -100,21 +101,20 @@ export function FlipPanel({ id, ton, front, title, closing, covered, landing, on
     ]
   }, [below])
 
-  const stop = () => {
+  /** Erst die offene Ansicht zeichnen, dann die Animation lösen: sonst blitzt für ein Bild die Vorderseite auf */
+  const finishOpen = useCallback(() => {
+    flushSync(() => setOpen(true))
     running.current.forEach((a) => a.cancel())
     running.current = []
-  }
+  }, [])
 
   useLayoutEffect(() => {
     if (!started) return
     const anims = play('normal', id)
     running.current = anims
-    anims[0].onfinish = () => {
-      setOpen(true)
-      stop()
-    }
+    anims[0].onfinish = finishOpen
     return () => anims.forEach((a) => a.cancel())
-  }, [play, id])
+  }, [play, id, finishOpen])
 
   useEffect(() => {
     closeBtn.current?.focus({ preventScroll: true })
@@ -138,12 +138,9 @@ export function FlipPanel({ id, ton, front, title, closing, covered, landing, on
         origins.delete(id)
         origins.delete(landing)
         done.current()
-      } else {
-        setOpen(true)
-        stop()
-      }
+      } else finishOpen()
     }
-  }, [closing, play, below, id, landing, covered])
+  }, [closing, play, below, id, landing, covered, finishOpen])
 
   return (
     <div ref={scene} className={`szene${closing ? ' schliesst' : ''}`} data-ton={ton} inert={covered || closing} role="region" aria-label={title}>
